@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>North 9th St · New Build Pricing Analysis · Jason Kaczmarski</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --red:#DC1C2E;--red-dk:#b01522;--red-lt:#fdf0f1;
+  --blue:#003DA5;--blue-lt:#eef3ff;
+  --gold:#C9A227;--gold-lt:#fdf8ec;
+  --ink:#111318;--muted:#6b6f7a;--border:#e3e5ea;
+  --surface:#f6f7f9;--card:#ffffff;
+  --green:#1a6b3c;--green-lt:#e6f4ec;
+  --amber:#b8690b;--amber-lt:#fdf5e6;
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--ink);min-height:100vh;}
+
+/* ── HEADER ── */
+.hdr{background:var(--red);padding:0 24px;}
+.hdr-in{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;height:60px;flex-wrap:wrap;}
+.hdr-left{display:flex;align-items:center;gap:12px;}
+.hdr-logo{height:30px;}
+.hdr-label{font-family:'Playfair Display',serif;font-size:16px;color:#fff;font-weight:400;line-height:1.2;}
+.hdr-sub{font-size:10px;color:rgba(255,255,255,.6);letter-spacing:.06em;text-transform:uppercase;margin-top:1px;}
+.hdr-cta{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:8px 16px;border-radius:6px;font-size:12px;font-weight:500;text-decoration:none;white-space:nowrap;transition:background .15s;}
+.hdr-cta:hover{background:rgba(255,255,255,.25);}
+
+/* ── HERO ── */
+.hero{background:var(--blue);border-bottom:3px solid var(--gold);padding:36px 24px 32px;}
+.hero-in{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;}
+.hero-eyebrow{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:10px;font-weight:500;}
+.hero h1{font-family:'Playfair Display',serif;font-size:32px;color:#fff;font-weight:400;line-height:1.25;max-width:580px;}
+.hero h1 em{color:var(--gold);font-style:italic;}
+.hero-desc{font-size:13px;color:rgba(255,255,255,.5);margin-top:10px;line-height:1.7;max-width:520px;}
+.hero-badge{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:16px 20px;text-align:center;white-space:nowrap;}
+.hb-val{font-family:'Playfair Display',serif;font-size:28px;color:var(--gold);font-weight:600;}
+.hb-lbl{font-size:10px;color:rgba(255,255,255,.45);letter-spacing:.07em;text-transform:uppercase;margin-top:3px;}
+
+/* ── LAYOUT ── */
+.main{max-width:1100px;margin:0 auto;padding:24px 24px 64px;}
+.layout{display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start;}
+.left{display:flex;flex-direction:column;gap:16px;}
+.right{position:sticky;top:20px;display:flex;flex-direction:column;gap:16px;}
+
+/* ── CARDS ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.card-hd{padding:14px 18px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.card-title{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+.card-body{padding:18px;}
+
+/* ── SLIDER ── */
+.sl-row{margin-bottom:18px;}
+.sl-row:last-child{margin-bottom:0;}
+.sl-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;}
+.sl-name{font-size:13px;color:var(--ink);font-weight:500;}
+.sl-val{background:var(--blue);color:#fff;padding:3px 10px;border-radius:5px;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;}
+input[type=range]{width:100%;accent-color:var(--red);cursor:pointer;height:4px;}
+.sl-range{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:4px;}
+
+/* ── PSF TIER LEGEND ── */
+.tier-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;}
+.tier-cell{border-radius:8px;padding:10px 12px;text-align:center;border:1.5px solid transparent;cursor:pointer;transition:all .15s;}
+.tier-cell.active-tier{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-lt);}
+.tc-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px;}
+.tc-psf{font-size:17px;font-weight:700;margin-bottom:2px;font-variant-numeric:tabular-nums;}
+.tc-desc{font-size:10px;line-height:1.4;}
+
+.tier-n9th{background:#f3f0ff;border-color:#c4b8f0;}
+.tier-n9th .tc-label{color:#5b3fd9;}
+.tier-n9th .tc-psf{color:#5b3fd9;}
+.tier-n9th .tc-desc{color:#7a68b0;}
+
+.tier-zip{background:var(--blue-lt);border-color:#bccdf5;}
+.tier-zip .tc-label{color:var(--blue);}
+.tier-zip .tc-psf{color:var(--blue);}
+.tier-zip .tc-desc{color:#4a6ab5;}
+
+.tier-premium{background:var(--gold-lt);border-color:#e8d28a;}
+.tier-premium .tc-label{color:#8a6200;}
+.tier-premium .tc-psf{color:var(--gold);}
+.tier-premium .tc-desc{color:#8a7230;}
+
+/* ── PRICE OUTPUT ── */
+.price-card{background:var(--blue);border-radius:12px;padding:22px;border:1px solid rgba(255,255,255,.1);}
+.pc-eyebrow{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:4px;}
+.pc-unit-label{font-size:12px;color:rgba(255,255,255,.5);margin-bottom:14px;}
+.price-range-row{display:flex;align-items:baseline;gap:10px;margin-bottom:6px;}
+.pr-low{font-family:'Playfair Display',serif;font-size:28px;color:rgba(255,255,255,.65);font-weight:400;}
+.pr-dash{font-size:20px;color:rgba(255,255,255,.3);margin:0 2px;}
+.pr-high{font-family:'Playfair Display',serif;font-size:36px;color:#fff;font-weight:600;}
+.pc-mid{font-size:11px;color:var(--gold);margin-bottom:18px;font-weight:500;}
+.pc-divider{height:1px;background:rgba(255,255,255,.1);margin-bottom:14px;}
+.pc-rows{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+.pc-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;}
+.pc-row-label{color:rgba(255,255,255,.45);}
+.pc-row-val{color:#fff;font-weight:600;font-variant-numeric:tabular-nums;}
+.pc-row-val.gold{color:var(--gold);}
+.confidence-bar{margin-bottom:16px;}
+.cb-top{display:flex;justify-content:space-between;font-size:10px;color:rgba(255,255,255,.35);margin-bottom:5px;}
+.cb-track{height:6px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden;}
+.cb-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--gold),#e8d28a);transition:width .4s;}
+
+/* ── CTA BUTTON ── */
+.cta-btn{display:block;width:100%;padding:14px;background:var(--red);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;text-align:center;text-decoration:none;transition:background .15s;margin-top:4px;}
+.cta-btn:hover{background:var(--red-dk);}
+
+/* ── DATA SECTION ── */
+.data-accordion{border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--card);}
+.da-toggle{padding:14px 18px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;background:var(--surface);border-bottom:1px solid transparent;}
+.da-toggle.open{border-bottom-color:var(--border);}
+.da-label{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+.da-meta{font-size:11px;color:var(--muted);margin-top:2px;}
+.da-arrow{font-size:11px;color:var(--muted);transition:transform .2s;}
+.da-arrow.open{transform:rotate(180deg);}
+.da-body{display:none;padding:16px 18px;}
+.da-body.open{display:block;}
+
+.cma-table{width:100%;border-collapse:collapse;font-size:11px;}
+.cma-table th{text-align:left;color:var(--muted);font-weight:600;font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:6px 8px 8px;border-bottom:1px solid var(--border);}
+.cma-table td{padding:7px 8px;border-bottom:1px solid var(--border);color:var(--ink);vertical-align:top;}
+.cma-table tr:last-child td{border-bottom:none;}
+.cma-table td.num{font-variant-numeric:tabular-nums;text-align:right;}
+.cma-table td.addr{font-weight:500;}
+.cma-table td.highlight{color:var(--blue);font-weight:600;}
+.cma-link{display:inline-flex;align-items:center;gap:5px;margin-top:10px;font-size:11px;color:var(--blue);font-weight:500;text-decoration:none;padding:5px 11px;border-radius:5px;border:1px solid var(--border);background:var(--blue-lt);transition:background .15s;}
+.cma-link:hover{background:#dce9ff;}
+
+/* ── STAT CHIPS ── */
+.stat-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.stat-chip{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:9px 13px;flex:1;min-width:90px;}
+.sc-val{font-size:16px;font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums;}
+.sc-lbl{font-size:10px;color:var(--muted);margin-top:1px;}
+
+/* ── INSIGHT BOX ── */
+.insight{background:var(--gold-lt);border-left:3px solid var(--gold);border-radius:0 7px 7px 0;padding:11px 14px;font-size:12px;color:#5a4800;line-height:1.65;margin-bottom:14px;}
+.insight strong{color:#3a2f00;}
+
+/* ── DISCLAIMER ── */
+.disclaimer{font-size:10px;color:var(--muted);line-height:1.6;text-align:center;padding:0 4px;}
+
+/* ── FOOTER ── */
+.footer{background:var(--blue);border-top:3px solid var(--red);padding:32px 24px;}
+.footer-in{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap;}
+.footer-logo{height:28px;margin-bottom:8px;}
+.footer-copy{font-size:11px;color:rgba(255,255,255,.32);line-height:1.7;max-width:280px;}
+.footer-cta-block h3{font-family:'Playfair Display',serif;font-size:18px;color:#fff;font-weight:400;margin-bottom:5px;}
+.footer-cta-block p{font-size:12px;color:rgba(255,255,255,.4);margin-bottom:12px;}
+.footer-btn{display:inline-block;background:var(--red);color:#fff;padding:10px 20px;border-radius:7px;text-decoration:none;font-size:13px;font-weight:500;transition:background .15s;}
+.footer-btn:hover{background:var(--red-dk);}
+.footer-bottom{max-width:1100px;margin:18px auto 0;padding-top:14px;border-top:1px solid rgba(255,255,255,.08);font-size:10px;color:rgba(255,255,255,.22);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;}
+
+@media(max-width:740px){
+  .layout{grid-template-columns:1fr;}
+  .right{position:static;}
+  .hero-in{grid-template-columns:1fr;}
+  .hero-badge{display:none;}
+  .tier-grid{grid-template-columns:1fr;}
+  .price-range-row{flex-wrap:wrap;}
+}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-in">
+    <div class="hdr-left">
+      <img class="hdr-logo" src="https://kvcore-library.s3.amazonaws.com/remax1stchoice8207/images/03b9616f75a8e185d56a93c799829fdf.png" alt="RE/MAX 1st Choice" onerror="this.style.display='none'">
+      <div>
+        <div class="hdr-label">North 9th Street · Pricing Analysis</div>
+        <div class="hdr-sub">Jason Kaczmarski · RE/MAX 1st Choice · (615) 587-7888</div>
+      </div>
+    </div>
+    <a class="hdr-cta" href="https://the-jason-kaczmarski-team-springfield-tn.remax.com/ask/9539cc58d5c28bd9c77d6755120798e0" target="_blank" rel="noopener">Talk to Jason →</a>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-in">
+    <div>
+      <div class="hero-eyebrow">37206 · East Nashville · New Build Detached</div>
+      <h1>Two New Builds,<br><em>One Strong Market.</em></h1>
+      <p class="hero-desc">Slide the square footage below to explore a suggested list price range based on real closed sales in 37206 — from proximity comps on N 9th Street to the full zip's 2,500+ sf new build data set.</p>
+    </div>
+    <div class="hero-badge">
+      <div class="hb-val" id="hero-psf">$365</div>
+      <div class="hb-lbl">Active $/sf estimate</div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="layout">
+
+    <!-- LEFT -->
+    <div class="left">
+
+      <!-- SLIDER CARD -->
+      <div class="card">
+        <div class="card-hd"><span class="card-title">📐 Size & Pricing Inputs</span></div>
+        <div class="card-body">
+
+          <div class="sl-row">
+            <div class="sl-top">
+              <span class="sl-name">Square footage per unit</span>
+              <span class="sl-val" id="sqft-badge">2,800 sf</span>
+            </div>
+            <input type="range" id="sqft" min="1800" max="3600" step="50" value="2800" oninput="update()">
+            <div class="sl-range"><span>1,800 sf</span><span>3,600 sf</span></div>
+          </div>
+
+          <div style="margin-top:6px;margin-bottom:18px;">
+            <div style="font-size:12px;font-weight:600;color:var(--muted);margin-bottom:10px;letter-spacing:.05em;text-transform:uppercase;">Select $/sf pricing tier</div>
+            <div class="tier-grid">
+              <div class="tier-cell tier-n9th active-tier" id="tier-0" onclick="selectTier(0)">
+                <div class="tc-label">N 9th Proximity</div>
+                <div class="tc-psf" id="tp0">$375</div>
+                <div class="tc-desc">2024 comps · similar product · ~2,000 sf</div>
+              </div>
+              <div class="tier-cell tier-zip" id="tier-1" onclick="selectTier(1)">
+                <div class="tc-label">37206 Zip Median</div>
+                <div class="tc-psf" id="tp1">$358</div>
+                <div class="tc-desc">2024–26 median · 2,500+ sf · full zip</div>
+              </div>
+              <div class="tier-cell tier-premium" id="tier-2" onclick="selectTier(2)">
+                <div class="tc-label">Upper Quartile</div>
+                <div class="tc-psf" id="tp2">$385</div>
+                <div class="tc-desc">Top-finish premium · well-located 3,000+ sf</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="insight" id="market-insight">
+            <strong>Proximity note:</strong> The N 9th Street comps (Lockewood Nine & Lockewood Neill) sold at a median of $374–$384/sf — but those were ~2,000 sf units from 2024. Larger product in 37206 typically prices at a modest $/sf discount relative to smaller units. The 2,500+ sf data set shows a zip-wide median of $358/sf across 2024–2026 closings.
+          </div>
+
+        </div>
+      </div>
+
+      <!-- COMP DATA SETS -->
+      <div class="data-accordion">
+        <div class="da-toggle" id="tog-0" onclick="toggleAccordion(0)">
+          <div>
+            <div class="da-label">N 9th Street Proximity Comps</div>
+            <div class="da-meta">11 sales · Lockewood Nine & Lockewood Neill · Since 2024</div>
+          </div>
+          <span class="da-arrow" id="arr-0">▼</span>
+        </div>
+        <div class="da-body" id="body-0">
+          <div class="stat-row">
+            <div class="stat-chip"><div class="sc-val">$750K</div><div class="sc-lbl">Median sale</div></div>
+            <div class="stat-chip"><div class="sc-val">$375/sf</div><div class="sc-lbl">Median $/sf</div></div>
+            <div class="stat-chip"><div class="sc-val">~2,034 sf</div><div class="sc-lbl">Median size</div></div>
+            <div class="stat-chip"><div class="sc-val">7 days</div><div class="sc-lbl">Median DOM</div></div>
+          </div>
+          <table class="cma-table">
+            <thead><tr><th>Address</th><th>Sold</th><th>Size</th><th class="num">$/sf</th><th class="num">Price</th></tr></thead>
+            <tbody>
+              <tr><td class="addr">206G N 9th St</td><td>Jun '25</td><td>1,910 sf</td><td class="num">$351</td><td class="num">$669,900</td></tr>
+              <tr><td class="addr">121 Neill Ave #D</td><td>Apr '24</td><td>1,906 sf</td><td class="num">$372</td><td class="num">$708,900</td></tr>
+              <tr><td class="addr">121 Neill Ave #E</td><td>Apr '24</td><td>1,906 sf</td><td class="num">$375</td><td class="num">$715,000</td></tr>
+              <tr><td class="addr">121 Neill Ave #G</td><td>Aug '24</td><td>2,200 sf</td><td class="num">$331</td><td class="num">$729,000</td></tr>
+              <tr><td class="addr">206 N 9th St #E</td><td>Jun '24</td><td>1,910 sf</td><td class="num">$382</td><td class="num">$729,900</td></tr>
+              <tr><td class="addr">206C N 9th St</td><td>Jun '24</td><td>2,087 sf</td><td class="num">$359</td><td class="num">$749,900</td></tr>
+              <tr><td class="addr">206B N 9th St</td><td>Dec '24</td><td>2,081 sf</td><td class="num highlight">$384</td><td class="num highlight">$799,900</td></tr>
+              <tr><td class="addr">121 Neill Ave #H</td><td>Mar '24</td><td>2,034 sf</td><td class="num">$393</td><td class="num">$799,900</td></tr>
+              <tr><td class="addr">206 N 9th St #A</td><td>May '24</td><td>2,174 sf</td><td class="num">$368</td><td class="num">$799,900</td></tr>
+              <tr><td class="addr">110A Myrtle St #A</td><td>Nov '25</td><td>2,174 sf</td><td class="num">$375</td><td class="num">$814,550</td></tr>
+              <tr><td class="addr">121 Neill Ave #H</td><td>Mar '24</td><td>2,034 sf</td><td class="num">$393</td><td class="num">$799,900</td></tr>
+            </tbody>
+          </table>
+          <p style="font-size:10px;color:var(--muted);margin-top:10px;line-height:1.6;">All 4BR/4BA detached HPR. Note: these are ~2,000 sf units — subject property is significantly larger. Size premium/discount applies.</p>
+          <a class="cma-link" href="https://go.realtracs.com/1iynK3j" target="_blank" rel="noopener">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            View full CMA in Realtracs
+          </a>
+        </div>
+      </div>
+
+      <div class="data-accordion">
+        <div class="da-toggle" id="tog-1" onclick="toggleAccordion(1)">
+          <div>
+            <div class="da-label">37206 New Builds · 2,500+ sf · All Detached</div>
+            <div class="da-meta">2024–2026 closed · Broader zip set · Avg $365/sf</div>
+          </div>
+          <span class="da-arrow" id="arr-1">▼</span>
+        </div>
+        <div class="da-body" id="body-1">
+          <div class="stat-row">
+            <div class="stat-chip"><div class="sc-val">$1.10M</div><div class="sc-lbl">Median sale</div></div>
+            <div class="stat-chip"><div class="sc-val">$358/sf</div><div class="sc-lbl">Median $/sf</div></div>
+            <div class="stat-chip"><div class="sc-val">~3,136 sf</div><div class="sc-lbl">Median size</div></div>
+            <div class="stat-chip"><div class="sc-val">16 days</div><div class="sc-lbl">Median DOM</div></div>
+          </div>
+          <div class="insight" style="margin-bottom:10px;">
+            <strong>Key context:</strong> This is the full 37206 set of SINGL/HPR-D new builds ≥2,500 sf built 2022+, closed since 1/1/2024. It skews toward larger, higher-end product in Shelby Hills, Lockeland Springs, and Barclay/Chapman corridors. The median $/sf of $358 is the best proxy for your subject's pricing tier.
+          </div>
+          <table class="cma-table">
+            <thead><tr><th>Address</th><th>Yr</th><th>Size</th><th class="num">$/sf</th><th class="num">Sale Price</th></tr></thead>
+            <tbody>
+              <tr><td class="addr">2604A/B Airpark Dr</td><td>2023</td><td>2,586 sf</td><td class="num">$329</td><td class="num">$850,000</td></tr>
+              <tr><td class="addr">1503A/B Dugger Dr</td><td>2023</td><td>2,739 sf</td><td class="num">$327</td><td class="num">$895,000</td></tr>
+              <tr><td class="addr">2413 Lazenby Dr</td><td>2025</td><td>2,612 sf</td><td class="num">$306</td><td class="num">$800,000</td></tr>
+              <tr><td class="addr">2512/2514 Sheridan Rd</td><td>2025</td><td>2,740 sf</td><td class="num">$365</td><td class="num">$999,000</td></tr>
+              <tr><td class="addr">1037 Mitchell Rd #A/B</td><td>2026</td><td>2,740 sf</td><td class="num">$362</td><td class="num">$994,000</td></tr>
+              <tr><td class="addr">927/929 Crescent Hill</td><td>2025</td><td>3,136 sf</td><td class="num highlight">$338</td><td class="num highlight">$1,060,000</td></tr>
+              <tr><td class="addr">907A/B Potter Ln</td><td>2025</td><td>3,115 sf</td><td class="num">$336</td><td class="num">$1,047,500</td></tr>
+              <tr><td class="addr">2415A/B Chapman Dr</td><td>2025/26</td><td>3,155 sf</td><td class="num">$376</td><td class="num">$1,187,500</td></tr>
+              <tr><td class="addr">2413A/B Chapman Dr</td><td>2024</td><td>3,355 sf</td><td class="num">$353</td><td class="num">$1,185,000</td></tr>
+              <tr><td class="addr">716A/B Newhall Dr</td><td>2025</td><td>3,369 sf</td><td class="num">$386</td><td class="num">$1,300,000</td></tr>
+              <tr><td class="addr">1228/1226 Preston Dr</td><td>2025/26</td><td>3,230 sf</td><td class="num">$383</td><td class="num">$1,237,500</td></tr>
+              <tr><td class="addr">726 Newhall Dr</td><td>2026</td><td>3,805 sf</td><td class="num">$434</td><td class="num">$1,650,000</td></tr>
+            </tbody>
+          </table>
+          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+            <a class="cma-link" href="https://go.realtracs.com/1iymU2n" target="_blank" rel="noopener">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              Full 37206 2,500+ sf CMA
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="data-accordion">
+        <div class="da-toggle" id="tog-2" onclick="toggleAccordion(2)">
+          <div>
+            <div class="da-label">37206 HPR-D Year-by-Year Benchmarks</div>
+            <div class="da-meta">2024 · 2025 · 2026 YTD — all new detached builds in zip</div>
+          </div>
+          <span class="da-arrow" id="arr-2">▼</span>
+        </div>
+        <div class="da-body" id="body-2">
+          <table class="cma-table">
+            <thead><tr><th>Year</th><th># Sales</th><th>Avg $/sf</th><th>Med $/sf</th><th>Avg Sale</th><th>Med Sale</th><th>Avg DOM</th></tr></thead>
+            <tbody>
+              <tr><td class="addr">2024</td><td>69</td><td>$333</td><td class="highlight">$328</td><td>$842K</td><td>$800K</td><td>37</td></tr>
+              <tr><td class="addr">2025</td><td>40</td><td>$356</td><td class="highlight">$358</td><td>$1.00M</td><td>$947K</td><td>25</td></tr>
+              <tr><td class="addr">2026 YTD</td><td>25</td><td>$359</td><td class="highlight">$365</td><td>$1.09M</td><td>$1.10M</td><td>28</td></tr>
+            </tbody>
+          </table>
+          <p style="font-size:10px;color:var(--muted);margin-top:10px;line-height:1.6;">Year-over-year $/sf growth: +7.5% from 2024→2025, +2.0% from 2025→2026 YTD. Market has absorbed the post-2024 correction and is holding well in the $355–$365/sf range for new detached product.</p>
+          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+            <a class="cma-link" href="https://go.realtracs.com/1iymdAb" target="_blank" rel="noopener">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              2024 HPR-D CMA
+            </a>
+            <a class="cma-link" href="https://go.realtracs.com/1iymnEq" target="_blank" rel="noopener">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              2025 HPR-D CMA
+            </a>
+            <a class="cma-link" href="https://go.realtracs.com/1iymxC4" target="_blank" rel="noopener">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              2026 YTD HPR-D CMA
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /left -->
+
+    <!-- RIGHT -->
+    <div class="right">
+      <div class="price-card">
+        <div class="pc-eyebrow">Suggested List Price</div>
+        <div class="pc-unit-label" id="pc-size-label">Per unit · <span id="pc-sqft">2,800 sf</span></div>
+        <div class="price-range-row">
+          <span class="pr-low" id="pr-low">$980K</span>
+          <span class="pr-dash">–</span>
+          <span class="pr-high" id="pr-high">$1.08M</span>
+        </div>
+        <div class="pc-mid" id="pc-mid">Midpoint: $1,029,000 · at $368/sf</div>
+
+        <div class="pc-divider"></div>
+
+        <div class="pc-rows">
+          <div class="pc-row">
+            <span class="pc-row-label">Unit A</span>
+            <span class="pc-row-val gold" id="unit-a">$1,029,000</span>
+          </div>
+          <div class="pc-row">
+            <span class="pc-row-label">Unit B</span>
+            <span class="pc-row-val gold" id="unit-b">$1,029,000</span>
+          </div>
+          <div class="pc-row">
+            <span class="pc-row-label">Combined list value</span>
+            <span class="pc-row-val" id="combined">$2,058,000</span>
+          </div>
+          <div class="pc-row">
+            <span class="pc-row-label">$/sf used</span>
+            <span class="pc-row-val" id="psf-used">$368/sf</span>
+          </div>
+          <div class="pc-row">
+            <span class="pc-row-label">Pricing tier</span>
+            <span class="pc-row-val" id="tier-label">N 9th Proximity</span>
+          </div>
+        </div>
+
+        <div class="confidence-bar">
+          <div class="cb-top">
+            <span>Comp confidence</span>
+            <span id="conf-label">Moderate</span>
+          </div>
+          <div class="cb-track"><div class="cb-fill" id="conf-bar" style="width:55%"></div></div>
+        </div>
+
+        <a class="cta-btn" href="https://the-jason-kaczmarski-team-springfield-tn.remax.com/ask/9539cc58d5c28bd9c77d6755120798e0" target="_blank" rel="noopener">
+          Talk to Jason About Pricing →
+        </a>
+        <div style="margin-top:10px;" class="disclaimer">Estimate based on closed MLS data. Final pricing requires full inspection, finish review, and current market conditions.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><span class="card-title">⚡ Market Pulse · 37206</span></div>
+        <div class="card-body" style="padding:14px 16px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div class="stat-chip"><div class="sc-val">$365/sf</div><div class="sc-lbl">2026 YTD median $/sf</div></div>
+            <div class="stat-chip"><div class="sc-val">28 days</div><div class="sc-lbl">Avg DOM 2026 YTD</div></div>
+            <div class="stat-chip"><div class="sc-val">$1.09M</div><div class="sc-lbl">2026 avg sale (new)</div></div>
+            <div class="stat-chip"><div class="sc-val">+7.5%</div><div class="sc-lbl">$/sf growth '24→'25</div></div>
+          </div>
+          <p style="font-size:11px;color:var(--muted);margin-top:12px;line-height:1.65;">37206 new detached product is holding strong in 2026. No significant inventory overhang — median DOM below 30 days on well-priced new builds.</p>
+        </div>
+      </div>
+
+    </div><!-- /right -->
+  </div><!-- /layout -->
+</div><!-- /main -->
+
+<footer class="footer">
+  <div class="footer-in">
+    <div>
+      <img class="footer-logo" src="https://kvcore-library.s3.amazonaws.com/remax1stchoice8207/images/03b9616f75a8e185d56a93c799829fdf.png" alt="RE/MAX 1st Choice" onerror="this.style.display='none'">
+      <p class="footer-copy">Data sourced from Realtracs MLS. All pricing estimates are based on closed comparable sales and are not guaranteed. Not financial or investment advice. © 2026 Realtracs, Inc.</p>
+    </div>
+    <div class="footer-cta-block">
+      <h3>Ready to finalize your list price?</h3>
+      <p>Jason specializes in new construction pricing in East Nashville.</p>
+      <a class="footer-btn" href="https://the-jason-kaczmarski-team-springfield-tn.remax.com/ask/9539cc58d5c28bd9c77d6755120798e0" target="_blank" rel="noopener">Free Consultation → Talk to Jason</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>Jason Kaczmarski · RE/MAX 1st Choice · jasonk@realtracs.com · (615) 587-7888</span>
+    <span>Report Date: 6/23/26</span>
+  </div>
+</footer>
+
+<script>
+// ── DATA ──
+// Tier definitions: [psf_low, psf_mid, psf_high, label, confidence_pct, conf_label]
+var TIERS = [
+  { low: 358, mid: 375, high: 393, label: 'N 9th Proximity', conf: 55, confLabel: 'Moderate — 2024 comps, smaller units' },
+  { low: 345, mid: 358, high: 375, label: '37206 Zip Median', conf: 70, confLabel: 'Good — broad zip median, right size tier' },
+  { low: 375, mid: 385, high: 400, label: 'Upper Quartile', conf: 40, confLabel: 'Lower — premium tier, finish-dependent' }
+];
+
+var activeTier = 0;
+
+// Size discount/premium vs base: larger units tend to price per sf slightly lower
+// Apply a mild taper: base is 2,000 sf, above that -$0.6/sf per 100 sf
+function getSizeFactor(sqft) {
+  var base = 2000;
+  var diff = (sqft - base) / 100;
+  return Math.max(-18, -0.6 * diff); // max -18/sf discount at very large sizes
+}
+
+function fmt(n) {
+  if (n >= 1000000) return '$' + (n / 1000000).toFixed(2).replace(/\.?0+$/, '') + 'M';
+  if (n >= 1000) return '$' + Math.round(n / 1000) + 'K';
+  return '$' + n.toLocaleString();
+}
+function fmtFull(n) { return '$' + Math.round(n).toLocaleString(); }
+
+function selectTier(idx) {
+  activeTier = idx;
+  document.querySelectorAll('.tier-cell').forEach(function(el, i) {
+    el.classList.toggle('active-tier', i === idx);
+  });
+  update();
+}
+
+function update() {
+  var sqft = parseInt(document.getElementById('sqft').value);
+  var tier = TIERS[activeTier];
+  var adj = getSizeFactor(sqft);
+
+  var psfLow  = Math.round(tier.low  + adj);
+  var psfMid  = Math.round(tier.mid  + adj);
+  var psfHigh = Math.round(tier.high + adj);
+
+  var priceLow  = Math.round(psfLow  * sqft / 1000) * 1000;
+  var priceMid  = Math.round(psfMid  * sqft / 1000) * 1000;
+  var priceHigh = Math.round(psfHigh * sqft / 1000) * 1000;
+
+  // Update badges
+  document.getElementById('sqft-badge').textContent = sqft.toLocaleString() + ' sf';
+  document.getElementById('hero-psf').textContent = '$' + psfMid + '/sf';
+  document.getElementById('pc-sqft').textContent = sqft.toLocaleString() + ' sf';
+
+  // Update tier psf labels
+  TIERS.forEach(function(t, i) {
+    var a = Math.round(t.mid + adj);
+    document.getElementById('tp' + i).textContent = '$' + a + '/sf';
+  });
+
+  // Price output
+  document.getElementById('pr-low').textContent  = fmt(priceLow);
+  document.getElementById('pr-high').textContent = fmt(priceHigh);
+  document.getElementById('pc-mid').textContent  = 'Midpoint: ' + fmtFull(priceMid) + ' · at $' + psfMid + '/sf';
+
+  document.getElementById('unit-a').textContent  = fmtFull(priceMid);
+  document.getElementById('unit-b').textContent  = fmtFull(priceMid);
+  document.getElementById('combined').textContent = fmtFull(priceMid * 2);
+  document.getElementById('psf-used').textContent = '$' + psfMid + '/sf (midpoint)';
+  document.getElementById('tier-label').textContent = tier.label;
+
+  // Confidence
+  document.getElementById('conf-bar').style.width = tier.conf + '%';
+  document.getElementById('conf-label').textContent = tier.confLabel;
+
+  // Insight text
+  var insights = [
+    '<strong>Proximity comps (N 9th):</strong> The Lockewood Nine and Lockewood Neill comps are your strongest location signal, but all sold at ~2,000 sf in 2024. At ' + sqft.toLocaleString() + ' sf, expect a modest $/sf step-down from those smaller units — the $358–$375/sf range is the realistic window for this size.',
+    '<strong>37206 zip-wide median:</strong> The full 2,500+ sf data set gives you the most size-appropriate benchmark. At ' + sqft.toLocaleString() + ' sf, the zip median of $358/sf points toward a ' + fmt(priceMid) + ' midpoint. Well-finished product with good location can push toward $375/sf.',
+    '<strong>Upper quartile pricing:</strong> At $' + psfMid + '/sf, you\'re targeting the top finish tier for 37206 — comparable to Shelby Hills and Lockeland Springs product. At ' + sqft.toLocaleString() + ' sf this yields ' + fmt(priceMid) + '. Achievable with premium finishes, but no recent N 9th comps at this tier to benchmark against.'
+  ];
+  document.getElementById('market-insight').innerHTML = insights[activeTier];
+}
+
+// Accordion toggle
+function toggleAccordion(idx) {
+  var body = document.getElementById('body-' + idx);
+  var arr  = document.getElementById('arr-'  + idx);
+  var tog  = document.getElementById('tog-'  + idx);
+  var isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  arr.classList.toggle('open',  !isOpen);
+  tog.classList.toggle('open',  !isOpen);
+}
+
+// Boot
+update();
+</script>
+</body>
+</html>
